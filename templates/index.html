@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crop Recommendation</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh; 
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box; 
+        }
+
+        h1 {
+            color: #333;
+            font-size: 2.8em; 
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        p {
+            font-size: 1.2em; 
+            color: #555;
+            text-align: center;
+        }
+
+        form {
+            background-color: #ffffff;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 500px;
+            box-sizing: border-box;
+            margin-bottom: 30px;
+        }
+
+        form div {
+            margin-bottom: 15px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-size: 1.1em; 
+            margin-bottom: 5px;
+            color: #444;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 1.1em; 
+            box-sizing: border-box; 
+        }
+
+        button[type="submit"] {
+            background-color: #4CAF50;
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 5px;
+            font-size: 1.2em;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            width: 100%;
+            box-sizing: border-box;
+            margin-top: 20px;
+        }
+
+        button[type="submit"]:hover {
+            background-color: #45a049;
+        }
+
+        .result-section {
+            background-color: #e9f7ef; 
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 500px;
+            box-sizing: border-box;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .result-section h2 {
+            color: #28a745; 
+            font-size: 2em;
+            margin-bottom: 15px;
+        }
+
+        .result-section p {
+            font-size: 1.5em;
+            color: #007bff; 
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .result-section ul {
+            list-style: none;
+            padding: 0;
+            text-align: left;
+            margin: 0 auto;
+            max-width: 300px; 
+        }
+
+        .result-section ul li {
+            background-color: #ffffff;
+            margin-bottom: 8px;
+            padding: 8px 15px;
+            border-radius: 5px;
+            border: 1px solid #e0e0e0;
+            font-size: 1.1em;
+            color: #666;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .result-section ul li strong {
+            color: #333;
+        }
+
+        .error-message {
+            color: red;
+            font-weight: bold;
+            font-size: 1.1em;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <h1>Crop Recommendation System</h1>
+
+    {% if model_accuracy %}
+    <p>Model Accuracy: {{ "%.2f"|format(model_accuracy * 100) }}%</p>
+    {% endif %}
+
+    {% if error_message %}
+    <p class="error-message">{{ error_message }}</p>
+    {% endif %}
+
+    <form action="/predict" method="post">
+        <div>
+            <label for="N">Nitrogen (N):</label>
+            <input type="number" id="N" name="N" step="any" required value="{{ user_inputs.N if user_inputs else '' }}">
+        </div>
+        <div>
+            <label for="P">Phosphorus (P):</label>
+            <input type="number" id="P" name="P" step="any" required value="{{ user_inputs.P if user_inputs else '' }}">
+        </div>
+        <div>
+            <label for="K">Potassium (K):</label>
+            <input type="number" id="K" name="K" step="any" required value="{{ user_inputs.K if user_inputs else '' }}">
+        </div>
+        <div>
+            <label for="temperature">Temperature:</label>
+            <input type="number" id="temperature" name="temperature" step="any" required value="{{ user_inputs.temperature if user_inputs else '' }}">
+        </div>
+        <div>
+            <label for="humidity">Humidity:</label>
+            <input type="number" id="humidity" name="humidity" step="any" required value="{{ user_inputs.humidity if user_inputs else '' }}">
+        </div>
+        <div>
+            <label for="ph">pH:</label>
+            <input type="number" id="ph" name="ph" step="any" required value="{{ user_inputs.ph if user_inputs else '' }}">
+        </div>
+        <div>
+            <label for="rainfall">Rainfall:</label>
+            <input type="number" id="rainfall" name="rainfall" step="any" required value="{{ user_inputs.rainfall if user_inputs else '' }}">
+        </div>
+        <button type="submit">Get Recommendation</button>
+    </form>
+
+    {% if prediction %}
+    <div class="result-section">
+        <h2>Prediction Result:</h2>
+        <p>The recommended crop is: <span>{{ prediction }}</span></p>
+
+        <h3>Your Inputs:</h3>
+        <ul>
+            {% for key, value in user_inputs.items() %}
+                <li><strong>{{ key }}:</strong> <span>{{ value }}</span></li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+</body>
+</html>
